@@ -1,7 +1,7 @@
 ﻿# CHANGELOG
 
 ## v3.2.2 - 2026-12-06 (istisno hisobi: 1 marta qaytarish istisnoga solmaydi)
-- Avto-tuzatish: Backspace bilan qaytarilgan so'z endi darhol istisnoga tushmaydi. So'z vto_istisno.txt ga ikki holatda qo'shiladi:
+- Avto-tuzatish: Backspace bilan qaytarilgan so'z endi darhol istisnoga tushmaydi. So'z avto_istisno.txt ga ikki holatda qo'shiladi:
   1) **ketma-ket 3 marta** qaytarilsa (oralig'ida almashtirish qabul qilinmasdan, ya'ni yozishda davom etilmasdan);
   2) **turli vaqtlarda jami 4 marta** qaytarilsa (masalan 2 marta, keyinroq yana 2 marta).
   Egasi xato yozib, o'chirib qayta yozsa (1-2 marta) so'z istisnoga tushib qolmaydi.
