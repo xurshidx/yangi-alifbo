@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Text;
 using YangiAlifbo.Core;
@@ -213,12 +213,44 @@ namespace YangiAlifbo.Tests
                 foreach (char c in "shopa") en.Char(c);
                 var r = en.End(Ender.Space);
                 Eq("Replace|6", r.Kind + "|" + (r.Backspaces + 1), "auto_undo_pre");
+                // v3.2.2: 1-2 marta qaytarish istisnoga solmaydi, 3-martada tushadi
+                string counted = "";
+                en.UndoCounted = (w, n) => counted += w + n + ";";
                 var u = en.Backspace();
-                Eq("Undo|5|shopa|shopa", u.Kind + "|" + u.Backspaces + "|" + u.Text + "|" + added, "auto_undo");
+                Eq("Undo|5|shopa|shopa1;|", u.Kind + "|" + u.Backspaces + "|" + u.Text + "|" + counted + "|" + added, "auto_undo_1_not_exception");
+                Eq("False", en.IsException("shopa").ToString(), "auto_undo_1_isexc");
+                en.End(Ender.Space); // qaytarishdan keyin bo'lak buzilgan - bo'sh joy bilan tozalanadi
+                foreach (char c in "shopa") en.Char(c);
+                Eq("Replace", en.End(Ender.Space).Kind.ToString(), "auto_undo_1_still_converts");
+                en.Backspace(); // 2-qaytarish
+                en.End(Ender.Space);
+                Eq("False|2", en.IsException("shopa") + "|" + en.UndoCount("shopa"), "auto_undo_2_not_exception");
+                foreach (char c in "shopa") en.Char(c);
+                en.End(Ender.Space); en.Backspace(); // 3-qaytarish
+                en.End(Ender.Space);
+                en.End(Ender.Space);
+                Eq("shopa|True|0", added + "|" + en.IsException("shopa") + "|" + en.UndoCount("shopa"), "auto_undo_3_exception");
                 foreach (char c in "shopa") en.Char(c);
                 Eq("None", en.End(Ender.Space).Kind.ToString(), "auto_undo_remembered");
+                // 2 marta qaytarib, dastur qayta yoqilgach (hisob yuklanadi) yana 1 marta — istisno
+                {
+                    var e2 = new AutoEngine(); string add2 = "";
+                    e2.ExceptionAdded = w => add2 = w;
+                    e2.SetUndoCount("choyxona", 2);
+                    foreach (char c in "choyxona") e2.Char(c);
+                    e2.End(Ender.Space); e2.Backspace();
+                    Eq("choyxona|True", add2 + "|" + e2.IsException("choyxona"), "auto_undo_2_then_later_1");
+                    // kichikroq saqlangan son mavjud hisobni kamaytirmaydi
+                    var e3 = new AutoEngine(); e3.SetUndoCount("kosh", 2); e3.SetUndoCount("kosh", 1);
+                    Eq("2", e3.UndoCount("kosh").ToString(), "auto_setcount_keeps_max");
+                }
                 foreach (char c in "bog'") en.Char(c);
-                en.End(Ender.Space); en.Backspace();
+                en.End(Ender.Space); en.Backspace(); en.End(Ender.Space);
+                foreach (char c in "bog'") en.Char(c);
+                en.End(Ender.Space); en.Backspace(); en.End(Ender.Space);
+                Eq("False", en.IsException("bog").ToString(), "auto_undo_trailing_apos_2");
+                foreach (char c in "bog'") en.Char(c);
+                en.End(Ender.Space); en.Backspace(); en.End(Ender.Space);
                 Eq("True", en.IsException("bog").ToString(), "auto_undo_trailing_apos");
                 foreach (char c in "choy") en.Char(c);
                 en.End(Ender.Space); en.Char('x');

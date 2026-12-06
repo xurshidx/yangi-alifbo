@@ -48,11 +48,64 @@ namespace YangiAlifbo.Core
 
         static readonly HashSet<string> Builtin = new HashSet<string>(BuiltinExceptions, StringComparer.Ordinal);
 
-        public Action<string> ExceptionAdded; // foydalanuvchi qaytargan so'z (kichik harfda) — qobiq faylga yozadi
+        /// <summary>v3.2.2: so'z istisnoga tushishi uchun kerak bo'lgan qaytarishlar (Backspace) soni. 1 marta qaytarish istisnoga solmaydi.</summary>
+        public const int UndoThreshold = 3;
+
+        readonly Dictionary<string, int> undoCounts = new Dictionary<string, int>(StringComparer.Ordinal);
+
+        public Action<string> ExceptionAdded; // so'z istisnoga tushdi (kichik harfda) — qobiq faylga yozadi
+        public Action<string, int> UndoCounted; // so'z qaytarildi, hali istisno emas: (so'z, jami qaytarishlar) — qobiq faylga yozadi
 
         public void AddException(string word)
         {
-            if (!string.IsNullOrEmpty(word)) exceptions.Add(word.ToLowerInvariant());
+            if (string.IsNullOrEmpty(word)) return;
+            string w = word.ToLowerInvariant();
+            exceptions.Add(w);
+            undoCounts.Remove(w);
+        }
+
+        /// <summary>Saqlangan qaytarishlar sonini yuklash (dastur qayta yoqilganda). Mavjud sondan kichigi e'tiborga olinmaydi.</summary>
+        public void SetUndoCount(string word, int count)
+        {
+            if (string.IsNullOrEmpty(word) || count <= 0) return;
+            string w = word.ToLowerInvariant();
+            if (exceptions.Contains(w)) return;
+            int cur;
+            if (!undoCounts.TryGetValue(w, out cur) || cur < count) undoCounts[w] = count;
+        }
+
+        /// <summary>Hozirgi hisoblar nusxasi (diskka yozish uchun).</summary>
+        public KeyValuePair<string, int>[] UndoCounts()
+        {
+            var a = new KeyValuePair<string, int>[undoCounts.Count];
+            int i = 0;
+            foreach (var kv in undoCounts) a[i++] = kv;
+            return a;
+        }
+
+        public int UndoCount(string word)
+        {
+            int n;
+            return undoCounts.TryGetValue(word.ToLowerInvariant(), out n) ? n : 0;
+        }
+
+        /// <summary>Bir qaytarish: hisobni oshiradi; UndoThreshold ga yetsa — istisnoga qo'shadi.</summary>
+        void CountUndo(string w)
+        {
+            if (IsException(w)) return;
+            int n;
+            undoCounts.TryGetValue(w, out n);
+            n++;
+            if (n >= UndoThreshold)
+            {
+                AddException(w);
+                if (ExceptionAdded != null) ExceptionAdded(w);
+            }
+            else
+            {
+                undoCounts[w] = n;
+                if (UndoCounted != null) UndoCounted(w, n);
+            }
         }
 
         public bool IsException(string word)
@@ -79,7 +132,7 @@ namespace YangiAlifbo.Core
             chunk.Append(c);
         }
 
-        /// <summary>Backspace: oxirgi almashtirishdan darhol keyin bo'lsa — qaytaradi va so'zlarni istisnoga qo'shadi.</summary>
+        /// <summary>Backspace: oxirgi almashtirishdan darhol keyin bo'lsa — qaytaradi va har so'zning qaytarish hisobini oshiradi (UndoThreshold martada istisnoga tushadi).</summary>
         public AutoAction Backspace()
         {
             if (lastOld != null)
@@ -90,9 +143,7 @@ namespace YangiAlifbo.Core
                     string nw = Converter.ConvertWord(t.Text, Direction.OldToNew);
                     if (nw != t.Text)
                     {
-                        string w = Bare(t.Text).ToLowerInvariant();
-                        AddException(w);
-                        if (ExceptionAdded != null) ExceptionAdded(w);
+                        CountUndo(Bare(t.Text).ToLowerInvariant());
                     }
                 }
                 lastOld = lastNew = null;

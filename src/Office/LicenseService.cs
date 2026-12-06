@@ -23,7 +23,7 @@ namespace YangiAlifbo.Office
         public const string DefaultServer = "https://pos.dellcom.uz";
         public const string DefaultShop = "https://dellcom.uz/alifbo/sotib-olish.html";
         const int BuyPendingHours = 24;
-        public const string Version = "3.2.1";
+        public const string Version = "3.2.2";
         const int CheckEveryDays = 7;
 
         readonly string dir;

@@ -8,6 +8,7 @@ using System.Text;
 using System.Threading;
 using System.Windows.Forms;
 using Microsoft.Win32;
+using YangiAlifbo.Core;
 using YangiAlifbo.Office;
 
 namespace YangiAlifbo.Tray
@@ -44,6 +45,8 @@ namespace YangiAlifbo.Tray
 
         string WordsFile { get { return Path.Combine(dataDir, "avto_istisno.txt"); } }
         string AppsFile { get { return Path.Combine(dataDir, "avto_dasturlar.txt"); } }
+        // v3.2.2: qaytarish hisobi (so'z=son). Nomi avto_*.txt emas — fayl kuzatuvchisi qayta yuklamasin.
+        string CountsFile { get { return Path.Combine(dataDir, "hisob_qaytarish.dat"); } }
 
         public TrayApp()
         {
@@ -73,7 +76,8 @@ namespace YangiAlifbo.Tray
             fixer.AcceptInjected = ReadFlag("AvtoTestInjected");
             fixer.TogglePressed = () => ui.Post(delegate { Toggle(); }, null);
             fixer.IsExcludedApp = p => apps.Contains(p);
-            fixer.Engine.ExceptionAdded = w => ui.Post(delegate { AppendWord(w); }, null);
+            fixer.Engine.ExceptionAdded = w => ui.Post(delegate { AppendWord(w); SaveCounts(); }, null);
+            fixer.Engine.UndoCounted = (w, n) => ui.Post(delegate { SaveCounts(); }, null);
 
             RefreshLicense();
             licTimer.Interval = 60 * 1000;
@@ -180,7 +184,7 @@ namespace YangiAlifbo.Tray
             MessageBox.Show("Yangi Alifbo v" + LicenseService.Version + "\nDELL COMPUTER SERVIZ\n\n" +
                 "Yozayotganingizda eski lotin yangi lotinga almaşadi: o' → ö, g' → ğ, sh → ş, ch → ç.\n" +
                 "Söz böş joy, Enter yoki Tab bilan tugaganda almaşadi.\n" +
-                "Notöğri almaşsa — darhol Backspace: söz qaytadi va istisnolarga qöşiladi.\n" +
+                "Notöğri almaşsa — darhol Backspace: söz qaytadi. Bir sözni 3 marta qaytarsangiz — istisnolarga qöşiladi.\n" +
                 "Pause — yoqiş/öçiriş.\n\n" +
                 "Dastur faqat hozir yozilayotgan sözni xotirada uşlaydi; hec narsa diskka yozilmaydi va internetga yuborilmaydi.",
                 Title, MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -213,6 +217,29 @@ namespace YangiAlifbo.Tray
             foreach (string l in Lines(AppsFile)) a.Add(l.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ? l.Substring(0, l.Length - 4) : l);
             apps = a;
             foreach (string l in Lines(WordsFile)) fixer.Engine.AddException(l);
+            LoadCounts();
+        }
+
+        void LoadCounts()
+        {
+            foreach (string l in Lines(CountsFile))
+            {
+                int eq = l.LastIndexOf('=');
+                int n;
+                if (eq > 0 && int.TryParse(l.Substring(eq + 1), out n)) fixer.Engine.SetUndoCount(l.Substring(0, eq), n);
+            }
+        }
+
+        /// <summary>Hali istisnoga tushmagan, lekin qaytarilgan so'zlar hisobini diskka yozadi (so'z=son).</summary>
+        void SaveCounts()
+        {
+            try
+            {
+                var sb = new StringBuilder("# Qaytarish hisobi: so'z=son. ").Append(AutoEngine.UndoThreshold).Append(" ga yetsa so'z istisnoga tushadi.\r\n");
+                foreach (var kv in fixer.Engine.UndoCounts()) sb.Append(kv.Key).Append('=').Append(kv.Value).Append("\r\n");
+                File.WriteAllText(CountsFile, sb.ToString(), Encoding.UTF8);
+            }
+            catch (Exception e) { Connect.Log("Avto: hisob yozilmadi: " + e.Message); }
         }
 
         void AppendWord(string w)
