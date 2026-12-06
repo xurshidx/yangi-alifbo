@@ -236,13 +236,30 @@ namespace YangiAlifbo.Tests
                 {
                     var e2 = new AutoEngine(); string add2 = "";
                     e2.ExceptionAdded = w => add2 = w;
-                    e2.SetUndoCount("choyxona", 2);
+                    e2.SetUndoCount("choyxona", 3); // oldingi seanslarda jami 3 marta qaytarilgan
                     foreach (char c in "choyxona") e2.Char(c);
                     e2.End(Ender.Space); e2.Backspace();
                     Eq("choyxona|True", add2 + "|" + e2.IsException("choyxona"), "auto_undo_2_then_later_1");
                     // kichikroq saqlangan son mavjud hisobni kamaytirmaydi
                     var e3 = new AutoEngine(); e3.SetUndoCount("kosh", 2); e3.SetUndoCount("kosh", 1);
                     Eq("2", e3.UndoCount("kosh").ToString(), "auto_setcount_keeps_max");
+                    // 2 marta qaytarish, so'z qabul qilinadi (yozishda davom etildi), keyinroq yana 2 marta -> 4-sida istisno
+                    var e4 = new AutoEngine(); string add4 = "";
+                    e4.ExceptionAdded = w => add4 = w;
+                    Action<string, bool> undoOnce = (word, accept) =>
+                    {
+                        foreach (char c in word) e4.Char(c);
+                        e4.End(Ender.Space);
+                        if (accept) { e4.Char('x'); e4.End(Ender.Space); }
+                        else { e4.Backspace(); e4.End(Ender.Space); }
+                    };
+                    undoOnce("choyxona", false); undoOnce("choyxona", false); // 2 marta
+                    Eq("False|2", e4.IsException("choyxona") + "|" + e4.UndoCount("choyxona"), "auto_2x_not_exception");
+                    undoOnce("choyxona", true); // qabul qilindi: ketma-ket seriya uzildi
+                    undoOnce("choyxona", false); // jami 3, seriya 1
+                    Eq("False|3", e4.IsException("choyxona") + "|" + e4.UndoCount("choyxona"), "auto_2_then_1_not_exception");
+                    undoOnce("choyxona", false); // jami 4
+                    Eq("choyxona|True", add4 + "|" + e4.IsException("choyxona"), "auto_2_plus_2_exception");
                 }
                 foreach (char c in "bog'") en.Char(c);
                 en.End(Ender.Space); en.Backspace(); en.End(Ender.Space);

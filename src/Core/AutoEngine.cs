@@ -49,7 +49,18 @@ namespace YangiAlifbo.Core
         static readonly HashSet<string> Builtin = new HashSet<string>(BuiltinExceptions, StringComparer.Ordinal);
 
         /// <summary>v3.2.2: so'z istisnoga tushishi uchun kerak bo'lgan qaytarishlar (Backspace) soni. 1 marta qaytarish istisnoga solmaydi.</summary>
-        public const int UndoThreshold = 3;
+        public const int UndoStreakThreshold = 3; // ketma-ket (oralig'ida almashtirish qabul qilinmasdan) 3 marta qaytarilsa
+        public const int UndoTotalThreshold = 4;  // yoki turli vaqtlarda jami 4 marta (masalan 2 marta, keyinroq yana 2 marta)
+
+        readonly Dictionary<string, int> undoStreak = new Dictionary<string, int>(StringComparer.Ordinal);
+
+        /// <summary>So'z almashtirilib, foydalanuvchi uni qaytarmay yozishda davom etdi — ketma-ket qaytarish seriyasi uziladi.</summary>
+        void AcceptLast()
+        {
+            if (lastOld == null) return;
+            foreach (var t in Tokenizer.Words(lastOld))
+                undoStreak.Remove(Bare(t.Text).ToLowerInvariant());
+        }
 
         readonly Dictionary<string, int> undoCounts = new Dictionary<string, int>(StringComparer.Ordinal);
 
@@ -62,6 +73,7 @@ namespace YangiAlifbo.Core
             string w = word.ToLowerInvariant();
             exceptions.Add(w);
             undoCounts.Remove(w);
+            undoStreak.Remove(w);
         }
 
         /// <summary>Saqlangan qaytarishlar sonini yuklash (dastur qayta yoqilganda). Mavjud sondan kichigi e'tiborga olinmaydi.</summary>
@@ -96,7 +108,11 @@ namespace YangiAlifbo.Core
             int n;
             undoCounts.TryGetValue(w, out n);
             n++;
-            if (n >= UndoThreshold)
+            int st;
+            undoStreak.TryGetValue(w, out st);
+            st++;
+            undoStreak[w] = st;
+            if (st >= UndoStreakThreshold || n >= UndoTotalThreshold)
             {
                 AddException(w);
                 if (ExceptionAdded != null) ExceptionAdded(w);
@@ -118,6 +134,7 @@ namespace YangiAlifbo.Core
 
         public void Reset()
         {
+            AcceptLast();
             chunk.Length = 0;
             broken = false;
             sawSpace = false;
@@ -126,6 +143,7 @@ namespace YangiAlifbo.Core
 
         public void Char(char c)
         {
+            AcceptLast();
             lastOld = lastNew = null;
             if (broken) return;
             if (chunk.Length >= MaxChunk) { broken = true; chunk.Length = 0; return; }

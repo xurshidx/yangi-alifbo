@@ -1,12 +1,14 @@
-# CHANGELOG
+﻿# CHANGELOG
 
 ## v3.2.2 - 2026-12-06 (istisno hisobi: 1 marta qaytarish istisnoga solmaydi)
-- Avto-tuzatish: Backspace bilan qaytarilgan so'z endi darhol istisnoga tushmaydi. Har so'z uchun qaytarishlar soni yuritiladi; **3-qaytarishda** so'z istisnoga (`avto_istisno.txt`) qo'shiladi.
-  Ketma-ket 3 marta ham, 2 marta + keyinroq yana 1 marta ham (jami 3) istisnoga tushiradi. Egasi xato yozib, o'chirib qayta yozsa — so'z bir marta qaytarilgani uchun istisnoga tushib qolmaydi.
-- Hisob dastur qayta yoqilganda saqlanadi: `%APPDATA%\YangiAlifbo\hisob_qaytarish.dat` (so'z=son; istisnoga tushgach hisobdan o'chadi). Fayl nomi `avto_*.txt` emas - fayl kuzatuvchisi uni qayta yuklamaydi.
-- Yadro: `AutoEngine.UndoThreshold = 3`, `UndoCounted` hodisasi, `SetUndoCount`/`UndoCount`. «Haqida» oynasi matni yangilandi.
-- Testlar: CoreTests 137 (+7: 1-2 qaytarish istisno emas, 3-sida istisno, saqlangan hisob bilan 2+1, kichik son hisobni kamaytirmaydi)
-- Kod va hujjat bo'yicha boshqa o'zgarish yo'q; v3.2.1 (IP orqali ulanish) ustiga qurilgan.
+- Avto-tuzatish: Backspace bilan qaytarilgan so'z endi darhol istisnoga tushmaydi. So'z vto_istisno.txt ga ikki holatda qo'shiladi:
+  1) **ketma-ket 3 marta** qaytarilsa (oralig'ida almashtirish qabul qilinmasdan, ya'ni yozishda davom etilmasdan);
+  2) **turli vaqtlarda jami 4 marta** qaytarilsa (masalan 2 marta, keyinroq yana 2 marta).
+  Egasi xato yozib, o'chirib qayta yozsa (1-2 marta) so'z istisnoga tushib qolmaydi.
+- Jami hisob dastur qayta yoqilganda saqlanadi: `%APPDATA%\YangiAlifbo\hisob_qaytarish.dat` (so'z=son; istisnoga tushgach o'chadi). Ketma-ket seriya xotirada, qayta yoqilganda yangidan boshlanadi.
+- Yadro: `AutoEngine.UndoStreakThreshold = 3`, `UndoTotalThreshold = 4`, `UndoCounted` hodisasi, `SetUndoCount`/`UndoCount`. «Haqida» oynasi matni yangilandi.
+- Testlar: CoreTests 140 (+10: 1-2 qaytarish istisno emas, ketma-ket 3, 2+2, 2+1 istisno emas, saqlangan hisob, kichik son hisobni kamaytirmaydi)
+- v3.2.1 (IP orqali ulanish) ustiga qurilgan.
 
 ## v3.2.1 — 2026-11-24 (DNS nosozligida ham faollashtirish)
 - Server nomi (pos.dellcom.uz) DNS da topilmasa, dastur serverga IP (37.140.216.54) orqali ulanadi; TLS sertifikati baribir pos.dellcom.uz nomi bo'yicha tekshiriladi. hosts fayliga tegilmaydi

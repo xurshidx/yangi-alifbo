@@ -184,7 +184,7 @@ namespace YangiAlifbo.Tray
             MessageBox.Show("Yangi Alifbo v" + LicenseService.Version + "\nDELL COMPUTER SERVIZ\n\n" +
                 "Yozayotganingizda eski lotin yangi lotinga almaşadi: o' → ö, g' → ğ, sh → ş, ch → ç.\n" +
                 "Söz böş joy, Enter yoki Tab bilan tugaganda almaşadi.\n" +
-                "Notöğri almaşsa — darhol Backspace: söz qaytadi. Bir sözni 3 marta qaytarsangiz — istisnolarga qöşiladi.\n" +
+                "Notöğri almaşsa — darhol Backspace: söz qaytadi. Bir sözni ketma-ket 3 marta (yoki turli vaqtda jami 4 marta) qaytarsangiz — istisnolarga qöşiladi.\n" +
                 "Pause — yoqiş/öçiriş.\n\n" +
                 "Dastur faqat hozir yozilayotgan sözni xotirada uşlaydi; hec narsa diskka yozilmaydi va internetga yuborilmaydi.",
                 Title, MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -235,7 +235,7 @@ namespace YangiAlifbo.Tray
         {
             try
             {
-                var sb = new StringBuilder("# Qaytarish hisobi: so'z=son. ").Append(AutoEngine.UndoThreshold).Append(" ga yetsa so'z istisnoga tushadi.\r\n");
+                var sb = new StringBuilder("# Qaytarish hisobi: so'z=son. ").Append(AutoEngine.UndoTotalThreshold).Append(" ga yetsa (yoki ketma-ket ").Append(AutoEngine.UndoStreakThreshold).Append(" marta qaytarilsa) so'z istisnoga tushadi.\r\n");
                 foreach (var kv in fixer.Engine.UndoCounts()) sb.Append(kv.Key).Append('=').Append(kv.Value).Append("\r\n");
                 File.WriteAllText(CountsFile, sb.ToString(), Encoding.UTF8);
             }
