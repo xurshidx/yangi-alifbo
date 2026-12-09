@@ -1,8 +1,8 @@
-YANGI ALIFBO v3.2.1 — Word, Excel, PowerPoint qo'shimchasi + Windows'da avto-tuzatish
+YANGI ALIFBO v3.4.0 — Word, Excel, PowerPoint qo'shimchasi + Windows'da avto-tuzatish
 DELL COMPUTER SERVIZ
 
 O'RNATISH — ikki usuldan biri
-A) YangiAlifbo_v3.2.1.msi (tavsiya): ikki marta bosing → «Далее» → «Установить». Dastur «Программы и компоненты»
+A) YangiAlifbo_v3.4.0.msi (tavsiya): ikki marta bosing → «Далее» → «Установить». Dastur «Программы и компоненты»
    ro'yxatida chiqadi, o'sha yerdan o'chiriladi; yangi versiya eskisining ustidan o'rnatiladi. Barcha foydalanuvchilar uchun.
 B) YangiAlifbo.Setup.exe: Word, Excel va PowerPoint'ni yoping va ishga tushiring — Windows administrator ruxsatini so'raydi (UAC).
    Faqat joriy foydalanuvchi uchun. Ikkalasini bir vaqtda ishlatmang: Setup.exe bilan o'rnatilgan bo'lsa,
@@ -28,6 +28,9 @@ TUGMALAR
 - Kirill → Lotin      : kirill matnni yangi lotin alifbosiga (Ö, Ğ, Ş, Ç)
 - Lotin → Kirill      : eski yoki yangi lotin matnni kirillga
 - Eski → Yangi lotin  : O', G', Sh, Ch → Ö, Ğ, Ş, Ç
+- Apostrof tuzatish   : o', g' dagi belgi ʻ, boshqa joyda (ma'no) ʼ — harflar o'zgarmaydi (Word, Excel, PowerPoint)
+- Rasmiy format       : faqat Word. A4, hoshiyalar 30/20/20/20 mm, Times New Roman 14, xatboshi 1,27 sm, yakka oraliq,
+                        sahifa raqami yuqorida o'rtada 2-betdan. Natija oynasida oldin/talab ro'yxati chiqadi.
 - Litsenziya          : holat va kalitni faollashtirish
 - Haqida
 

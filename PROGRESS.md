@@ -100,3 +100,20 @@ Router (192.168.1.1) NXDOMAIN ni keshlagan. Asosiy tuzatish — hostmaster.uz pa
 ### Qarorlar
 - 2026-11-24: hosts fayliga yozilmaydi (antivirus HostsFileHijack deb bloklaydi, admin kerak, IP o'zgarsa qotib qoladi) — dastur ichida zaxira yo'l
 - Zaxira faqat standart server (pos.dellcom.uz, Server registr almashtirilmagan) uchun; IP `HKCU\Software\YangiAlifbo\ServerIp` bilan almashtiriladi
+
+## v3.4.0 — rasmiy format va apostrof tuzatish (09.12.2026)
+Egasi rejani tasdiqladi (Word 2007 da Ctrl+Z bir necha marta — rozi; qiymatlar videodan). Shox: `v3.4-rasmiy-format`.
+
+| # | Bosqich | Holat | Tekshiruv |
+|---|---|---|---|
+| 1 | Apostrof tuzatish (Core: Direction.Apostrophe, ApostropheRules) | bajarildi | CoreTests (mono) |
+| 2 | Rasmiy format: Core/OfficialFormat (sof mantiq) + Office/OfficialFormatWord (COM, natija oynasi) | bajarildi | CoreTests 158/158 (mono); COM qismi kompilyatsiya (mono mcs) — Word 2007 da sinov egasida |
+| 3 | Lenta tugmalari, Connect, versiya 3.4.0 | bajarildi | kompilyatsiya (Core+Office+Tray) |
+| 4 | Windows'da qurish va qo'lda tekshiruv | ⏳ egasida | docs/test-checklist-v3.4.md |
+
+### Qarorlar
+- 2026-12-09: «Eski → Yangi lotin» (Ö Ğ Ş Ç), Excel va PowerPoint qo'llab-quvvatlash allaqachon bor edi — qayta qilinmadi
+- 2026-12-09: xatboshi faqat body-text paragraflarga (chap/ikki tomonlama tekislash, ro'yxatsiz, jadvalsiz, sarlavha emas); qolganiga tegilmaydi
+- 2026-12-09: o/g dan keyingi yopuvchi ' (masalan 'dunyo') apostrof deb hisoblanadi — v3.0.0 tokenizeri bilan bir xil, ma'lum cheklov
+- Ochiq: OfficialFormat qiymatlarini haqiqiy qonun (O'RQ-682) matni bilan tekshirish; OfficeSmoke ga rasmiy format testi (Windows'da) qo'shish
+
