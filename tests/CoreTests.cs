@@ -225,6 +225,68 @@ namespace YangiAlifbo.Tests
                 Eq("None", en.Backspace().Kind.ToString(), "auto_no_undo_after_typing");
             }
 
+            // v3.4.0: apostrof tuzatish (harflar o'zgarmaydi, faqat belgi)
+            {
+                var a = Direction.Apostrophe;
+                Conv(a, "o'zbek", "oʻzbek");
+                Conv(a, "g`alla", "gʻalla");
+                Conv(a, "O’zbekiston G'oya", "Oʻzbekiston Gʻoya");
+                Conv(a, "ma'no ta`lim e’lon", "maʼno taʼlim eʼlon");
+                Conv(a, "Is'hoq", "Isʼhoq");
+                Conv(a, "tog' bog` o'", "togʻ bogʻ oʻ");
+                Conv(a, "oʻzbek maʼno", "oʻzbek maʼno");            // allaqachon to'g'ri
+                Conv(a, "Microsoft's Windows's", "Microsoft's Windows's"); // chet so'z
+                Conv(a, "shahar choy", "shahar choy");                // apostrofsiz matn o'zgarmaydi
+                Conv(a, "Salom, 'dunyo' !", "Salom, 'dunyoʻ !");     // ma'lum cheklov: o/g dan keyingi yopuvchi ' so'zga kiradi (v3.0.0 tokenizeri bilan bir xil)
+                Conv(a, "Salom, 'ali' !", "Salom, 'ali' !");          // boshqa harfdan keyingi qo'shtirnoq so'zga kirmaydi
+                Conv(a, "öz ğalla", "öz ğalla");                      // yangi lotin
+                Eq("0", Converter.PlanEdits("oʻzbek maʼno", a).Count.ToString(), "apos_plan_noop");
+                Eq("2", Converter.PlanEdits("o'zbek ma'no", a).Count.ToString(), "apos_plan_count");
+                Eq("7|5|maʼno;0|6|oʻzbek", Join(Converter.PlanEdits("o'zbek ma'no", a)), "apos_plan_order");
+            }
+
+            // v3.4.0: rasmiy format — talab jadvali (Word'siz, sof mantiq)
+            {
+                Func<FormatState> good = delegate
+                {
+                    return new FormatState
+                    {
+                        PageWidthPt = OfficialFormat.MmToPt(210), PageHeightPt = OfficialFormat.MmToPt(297), Portrait = true,
+                        LeftPt = OfficialFormat.MmToPt(30), TopPt = OfficialFormat.MmToPt(20),
+                        RightPt = OfficialFormat.MmToPt(20), BottomPt = OfficialFormat.MmToPt(20),
+                        FontName = "Times New Roman", FontSizePt = 14, IndentPt = OfficialFormat.CmToPt(1.27),
+                        SingleSpacing = true, Pages = 2, HasPageNumber = true
+                    };
+                };
+                Eq("30", Math.Round(OfficialFormat.PtToMm(OfficialFormat.MmToPt(30))).ToString(), "fmt_mm_roundtrip");
+                Eq("36", Math.Round(OfficialFormat.CmToPt(1.27)).ToString(), "fmt_indent_pt");
+                var ok = OfficialFormat.Check(good());
+                Eq("11", ok.Count.ToString(), "fmt_rows");
+                Eq("0", OfficialFormat.Mismatches(ok).ToString(), "fmt_all_ok");
+
+                var bad = good();
+                bad.LeftPt = OfficialFormat.MmToPt(25); bad.FontName = "Calibri"; bad.FontSizePt = 11;
+                bad.IndentPt = 0; bad.SingleSpacing = false; bad.HasPageNumber = false; bad.Portrait = false;
+                Eq("7", OfficialFormat.Mismatches(OfficialFormat.Check(bad)).ToString(), "fmt_mismatch_count");
+                Eq("25 mm", OfficialFormat.Check(bad)[2].Current, "fmt_left_current");
+
+                var mixed = good(); mixed.FontName = ""; mixed.FontSizePt = double.NaN; mixed.IndentPt = double.NaN;
+                Eq("3", OfficialFormat.Mismatches(OfficialFormat.Check(mixed)).ToString(), "fmt_mixed");
+                Eq("aralash", OfficialFormat.Check(mixed)[6].Current, "fmt_mixed_font");
+
+                var one = good(); one.Pages = 1; one.HasPageNumber = false;
+                var oneRows = OfficialFormat.Check(one);
+                Eq("0", OfficialFormat.Mismatches(oneRows).ToString(), "fmt_onepage_nopagenum_ok");
+                Eq("True", oneRows[oneRows.Count - 1].NotNeeded.ToString(), "fmt_onepage_not_needed");
+
+                var landscapeA4 = good(); landscapeA4.PageWidthPt = OfficialFormat.MmToPt(297); landscapeA4.PageHeightPt = OfficialFormat.MmToPt(210); landscapeA4.Portrait = false;
+                Eq("1", OfficialFormat.Mismatches(OfficialFormat.Check(landscapeA4)).ToString(), "fmt_landscape_only_orientation");
+
+                var letter = good(); letter.PageWidthPt = 612; letter.PageHeightPt = 792;
+                Eq("1", OfficialFormat.Mismatches(OfficialFormat.Check(letter)).ToString(), "fmt_letter");
+                Eq("216×279 mm", OfficialFormat.Check(letter)[0].Current, "fmt_letter_name");
+            }
+
             Console.WriteLine("OK: " + passes + ", FAIL: " + fails);
             return fails == 0 ? 0 : 1;
         }

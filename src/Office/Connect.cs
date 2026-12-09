@@ -58,6 +58,8 @@ namespace YangiAlifbo.Office
                 using (var r = new StreamReader(s))
                 {
                     string xml = r.ReadToEnd();
+                    if (ribbonId == null || ribbonId.IndexOf("Word", StringComparison.OrdinalIgnoreCase) < 0)
+                        xml = System.Text.RegularExpressions.Regex.Replace(xml, @"<button id=""btnOfficialFormat""[^>]*?/>\s*", "", System.Text.RegularExpressions.RegexOptions.Singleline);
                     Log("GetCustomUI id=" + ribbonId + " len=" + xml.Length);
                     return xml;
                 }
@@ -103,16 +105,38 @@ namespace YangiAlifbo.Office
                     using (var f = new LicenseForm(Lic, why)) f.ShowDialog();
                     if (!Lic.Allowed) return;
                 }
+                if (id == "btnOfficialFormat")
+                {
+                    string an = "";
+                    try { an = (string)((dynamic)app).Name; } catch { }
+                    if (an.IndexOf("Word", StringComparison.OrdinalIgnoreCase) < 0)
+                    {
+                        MessageBox.Show("Rasmiy format faqat Word'da ishlaydi.", Title, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        return;
+                    }
+                    var fmt = new OfficialFormatWord();
+                    if (!fmt.Apply(app))
+                    {
+                        MessageBox.Show("Hujjat ochilmagan.", Title, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        return;
+                    }
+                    fmt.ShowReport();
+                    return;
+                }
                 Direction d;
                 if (id == "btnCyrToLat") d = Direction.CyrToLat;
                 else if (id == "btnLatToCyr") d = Direction.LatToCyr;
+                else if (id == "btnApostrophe") d = Direction.Apostrophe;
                 else d = Direction.OldToNew;
 
                 var conv = ForApp(app);
                 if (conv == null) return;
                 int n = conv.Convert(app, d);
                 if (n < 0) return; // foydalanuvchi bekor qildi
-                MessageBox.Show(n == 0 ? "Ögiriladigan matn topilmadi." : n + " ta söz ögirildi.",
+                string done = d == Direction.Apostrophe
+                    ? (n == 0 ? "Tuzatiladigan apostrof topilmadi." : n + " ta sözda apostrof tuzatildi.")
+                    : (n == 0 ? "Ögiriladigan matn topilmadi." : n + " ta söz ögirildi.");
+                MessageBox.Show(done,
                     Title, MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex)

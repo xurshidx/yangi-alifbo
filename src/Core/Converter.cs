@@ -13,6 +13,8 @@ namespace YangiAlifbo.Core
     public static class Converter
     {
         public const char Tutuq = 'ʼ';
+        /// <summary>O'zbek "o'" va "g'" harflaridagi belgi (U+02BB).</summary>
+        public const char Okina = 'ʻ';
 
         public static string ConvertWord(string word, Direction d)
         {
@@ -21,6 +23,7 @@ namespace YangiAlifbo.Core
             {
                 case Direction.CyrToLat: return CyrToLatRules.Word(word);
                 case Direction.LatToCyr: return LatToCyrRules.Word(word);
+                case Direction.Apostrophe: return ApostropheRules.Word(word);
                 default: return OldToNewRules.Word(word);
             }
         }

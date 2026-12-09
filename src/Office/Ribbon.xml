@@ -16,6 +16,14 @@
                   screentip="Eski lotin (O', G', Sh, Ch) ni yangi alifboga (Ö, Ğ, Ş, Ç) ögiriş"
                   supertip="Belgilangan matn yoki (heç narsa belgilanmagan bölsa) butun hujjat ögiriladi."
                   onAction="OnButton"/>
+          <button id="btnApostrophe" label="Apostrof tuzatiş" size="large" imageMso="SymbolInsert"
+                  screentip="Apostrof va tutuq belgilarini bir xil qiliş"
+                  supertip="Oʻ, Gʻ dagi belgi ʻ, boşqa jaylarda (maʼno) ʼ qilib tuzatiladi. Belgilangan matn yoki butun hujjat."
+                  onAction="OnButton"/>
+          <button id="btnOfficialFormat" label="Rasmiy format" size="large" imageMso="PageSetupDialog"
+                  screentip="Hujjatni rasmiy formatga keltiriş"
+                  supertip="A4, hoşiyalar 30/20/20/20 mm, Times New Roman 14, xatboşi 1,27 sm, yakka oraliq, sahifa raqami (2-betdan). Faqat Word."
+                  onAction="OnButton"/>
           <button id="btnLicense" label="Litsenziya" size="large" imageMso="AdpPrimaryKey"
                   screentip="Litsenziya holati va kalitni faollaştiriş" onAction="OnButton"/>
           <button id="btnAbout" label="Haqida" size="large" imageMso="Help" onAction="OnButton"/>
