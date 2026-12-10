@@ -117,3 +117,4 @@ Egasi rejani tasdiqladi (Word 2007 da Ctrl+Z bir necha marta — rozi; qiymatlar
 - 2026-12-09: o/g dan keyingi yopuvchi ' (masalan 'dunyo') apostrof deb hisoblanadi — v3.0.0 tokenizeri bilan bir xil, ma'lum cheklov
 - Ochiq: OfficialFormat qiymatlarini haqiqiy qonun (O'RQ-682) matni bilan tekshirish; OfficeSmoke ga rasmiy format testi (Windows'da) qo'shish
 
+- 2026-12-10: v3.4.0 egasining kompyuterida qurildi (CoreTests 175/175, MSI), o'rnatildi va VDS ga joylandi: `/var/www/dellcom-site/alifbo/yuklab/YangiAlifbo.msi` (+ `YangiAlifbo_v3.4.0.msi`), sha256 `07c0335e…d2e4dc` sayt orqali tekshirildi. Bot shu havoladan foydalanadi. Orqaga qaytarish: `YangiAlifbo_v3.2.2.msi` nusxasini `YangiAlifbo.msi` ga qo'yish. Word tugmalari (Rasmiy format, Apostrof) egasi tomonidan hali to'liq sinalmagan
