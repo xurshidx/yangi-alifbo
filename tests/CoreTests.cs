@@ -274,6 +274,14 @@ namespace YangiAlifbo.Tests
                 Eq("None", en.Backspace().Kind.ToString(), "auto_no_undo_after_typing");
             }
 
+            // v3.4.0: klaviaturada ʻ / ʼ / ‘ / ’ yozilganda ham avto-tuzatish ishlaydi
+            Eq("Oʻzbekiston|1|Özbekiston|11", Type("Oʻzbekiston "), "auto_uz_okina");
+            Eq("oʻzbekiston|1|özbekiston|11", Type("oʻzbekiston "), "auto_uz_okina_lower");
+            Eq("Oʼzbekiston|1|Özbekiston|11", Type("Oʼzbekiston "), "auto_uz_tutuq");
+            Eq("O’zbekiston|1|Özbekiston|11", Type("O’zbekiston "), "auto_uz_curly");
+            Eq("O'zbekiston|1|Özbekiston|11", Type("O'zbekiston "), "auto_uz_straight");
+            Eq("bogʻ|1|boğ|4", Type("bogʻ "), "auto_bog_okina");
+            Eq("Привет|0", Type("Привет "), "auto_cyr_untouched");
             // v3.4.0: apostrof tuzatish (harflar o'zgarmaydi, faqat belgi)
             {
                 var a = Direction.Apostrophe;

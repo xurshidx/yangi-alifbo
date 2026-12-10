@@ -205,7 +205,7 @@ namespace YangiAlifbo.Core
                 if ((c == '.' || c == ':') && i + 1 < s.Length && char.IsLetter(s[i + 1])) return false; // dellcom.uz, http:x
                 if (char.IsLetter(c))
                 {
-                    if (c > 0x024F) return false; // kirill va boshqa yozuvlar
+                    if (c > 0x024F && !Tokenizer.IsApostrophe(c)) return false; // kirill va boshqa yozuvlar (ʻ ʼ — o'zbek apostrofi, harf emas)
                     if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')) hasLatin = true;
                 }
             }

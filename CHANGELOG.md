@@ -1,5 +1,16 @@
 ﻿# CHANGELOG
 
+## v3.4.0 — 2026-12-09 (rasmiy format, apostrof tuzatish)
+- Yangi «Rasmiy format» tugmasi (faqat Word; Excel/PowerPoint lentasida yashirin): A4 tik, hoshiyalar chap 30 / yuqori 20 / o'ng 20 / pastki 20 mm, Times New Roman 14,
+  xatboshi 1,27 sm (faqat oddiy matn paragraflarida: sarlavha, o'rtadagi/o'ngdagi matn, ro'yxat va jadval tegilmaydi), qator oralig'i yakka,
+  sahifa raqami yuqorida o'rtada 2-betdan (1 betli hujjatda kerak emas; yuqori kolontitulda boshqa matn bo'lsa tegilmaydi). Natija oynasi: oldin / talab / natija
+- Yangi «Apostrof tuzatiş» tugmasi (Word, Excel, PowerPoint): o'/g' dagi belgi → ʻ (U+02BB), boshqa joyda → ʼ (U+02BC); harflar o'zgarmaydi; chet so'zlar (c, w) tegilmaydi
+- Qiymatlar bitta joyda: `src/Core/OfficialFormat.cs` (manba: UzOffice reklama videosi, O'RQ-682 ilovasi deb ko'rsatilgan — qonun matni bilan egasi tekshiradi)
+- Core: `Direction.Apostrophe`, `ApostropheRules`, `OfficialFormat`/`FormatState`. Testlar: CoreTests 158 (mono)
+- Word 2007 da bitta Ctrl+Z hamma o'zgarishni qaytarmaydi (UndoRecord yo'q) — egasi bilan kelishilgan
+- Oldingi versiyalar (v3.2.0 va undan eskilari) o'zgarmagan; server (VDS) ga tegilmagan
+- Tuzatish (avto-tuzatish): klaviaturada o'zbek ʻ (U+02BB) yoki ʼ yozilsa so'z o'girilmay qolardi — `AutoEngine.LooksLikeText` ularni kirill/boshqa yozuv deb rad etardi; endi apostrof sifatida qabul qilinadi
+
 ## v3.2.2 - 2026-12-06 (istisno hisobi: 1 marta qaytarish istisnoga solmaydi)
 - Avto-tuzatish: Backspace bilan qaytarilgan so'z endi darhol istisnoga tushmaydi. So'z avto_istisno.txt ga ikki holatda qo'shiladi:
   1) **ketma-ket 3 marta** qaytarilsa (oralig'ida almashtirish qabul qilinmasdan, ya'ni yozishda davom etilmasdan);
@@ -15,16 +26,6 @@
 - Office qo'shimchasi ham, «Ö» fon dasturi ham (faollashtirish, sinov, haftalik tekshiruv, onlayn sotib olish) shu yo'ldan foydalanadi
 - Jurnalga yoziladi: «Server: DNS ... ni topmadi, IP ... orqali ulanildi»
 - Testlar: ServerCheck +4, CoreTests 130, LicenseSmoke 38; ESET — toza
-
-## v3.4.0 — 2026-12-09 (rasmiy format, apostrof tuzatish)
-- Yangi «Rasmiy format» tugmasi (faqat Word; Excel/PowerPoint lentasida yashirin): A4 tik, hoshiyalar chap 30 / yuqori 20 / o'ng 20 / pastki 20 mm, Times New Roman 14,
-  xatboshi 1,27 sm (faqat oddiy matn paragraflarida: sarlavha, o'rtadagi/o'ngdagi matn, ro'yxat va jadval tegilmaydi), qator oralig'i yakka,
-  sahifa raqami yuqorida o'rtada 2-betdan (1 betli hujjatda kerak emas; yuqori kolontitulda boshqa matn bo'lsa tegilmaydi). Natija oynasi: oldin / talab / natija
-- Yangi «Apostrof tuzatiş» tugmasi (Word, Excel, PowerPoint): o'/g' dagi belgi → ʻ (U+02BB), boshqa joyda → ʼ (U+02BC); harflar o'zgarmaydi; chet so'zlar (c, w) tegilmaydi
-- Qiymatlar bitta joyda: `src/Core/OfficialFormat.cs` (manba: UzOffice reklama videosi, O'RQ-682 ilovasi deb ko'rsatilgan — qonun matni bilan egasi tekshiradi)
-- Core: `Direction.Apostrophe`, `ApostropheRules`, `OfficialFormat`/`FormatState`. Testlar: CoreTests 158 (mono)
-- Word 2007 da bitta Ctrl+Z hamma o'zgarishni qaytarmaydi (UndoRecord yo'q) — egasi bilan kelishilgan
-- Oldingi versiyalar (v3.2.0 va undan eskilari) o'zgarmagan; server (VDS) ga tegilmagan
 
 ## v3.2.0 — 2026-11-23 (onlayn sotib olish, dastur o'zi faollashadi)
 - Litsenziya oynasida «Sotib oliş» tugmasi: `https://dellcom.uz/alifbo/sotib-olish.html?hw=<kompyuter ID>&pc=<nom>&v=<versiya>`
